@@ -12,7 +12,7 @@ import {
   Zap
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
-import { Language } from '@/src/lib/translations';
+import { Language, translations } from '@/src/lib/translations';
 
 interface FarmRegistrationProps {
   onComplete: (farmData: any) => void;
@@ -20,6 +20,7 @@ interface FarmRegistrationProps {
 }
 
 export default function FarmRegistration({ onComplete, language }: FarmRegistrationProps) {
+  const t = translations[language];
   const [farmData, setFarmData] = useState({
     name: 'My Shield',
     size: '1.0',
@@ -36,26 +37,12 @@ export default function FarmRegistration({ onComplete, language }: FarmRegistrat
     }, 1500);
   };
 
-  const t = {
-    en: {
-      focus: 'Focus',
-      focus_desc: 'What is the primary harvest of your field?',
-      activate: 'Activate Shield',
-      syncing: 'Syncing AI...'
-    },
-    hi: {
-      focus: 'फोकस',
-      focus_desc: 'आपके क्षेत्र की मुख्य फसल क्या है?',
-      activate: 'कवच सक्रिय करें',
-      syncing: 'एआई सिंक हो रहा है...'
-    },
-    kn: {
-      focus: 'ಗಮನ',
-      focus_desc: 'ನಿಮ್ಮ ಹೊಲದ ಪ್ರಾಥಮಿಕ ಬೆಳೆ ಯಾವುದು?',
-      activate: 'ಕವಚ ಸಕ್ರಿಯಗೊಳಿಸಿ',
-      syncing: 'AI ಸಿಂಕ್ ಆಗುತ್ತಿದೆ...'
-    }
-  }[language];
+  const cropOptions = [
+    { id: 'grains', label: t.grains, icon: Sprout },
+    { id: 'veg', label: t.vegetables, icon: Leaf },
+    { id: 'fruit', label: t.fruits, icon: Zap },
+    { id: 'tea', label: t.intercropping, icon: Layers }
+  ];
 
   return (
     <div className="min-h-screen bg-app-bg relative overflow-hidden">
@@ -78,18 +65,13 @@ export default function FarmRegistration({ onComplete, language }: FarmRegistrat
             </div>
 
             <div className="space-y-4">
-               {[
-                 { id: 'grains', label: 'Wheat & Grains', icon: Sprout },
-                 { id: 'veg', label: 'Organic Vegetables', icon: Leaf },
-                 { id: 'fruit', label: 'Exotic Fruits', icon: Zap },
-                 { id: 'tea', label: 'Intercropping', icon: Layers }
-               ].map((prod) => (
+               {cropOptions.map((prod) => (
                  <button 
                   key={prod.id}
-                  onClick={() => setFarmData({...farmData, mainProduct: prod.label})}
+                  onClick={() => setFarmData({...farmData, mainProduct: prod.id})}
                   className={cn(
                     "w-full p-8 rounded-[3rem] border-2 text-left transition-all duration-500 flex items-center justify-between group",
-                    farmData.mainProduct === prod.label 
+                    farmData.mainProduct === prod.id 
                       ? "bg-deep-green text-white border-deep-green shadow-2xl" 
                       : "bg-white border-transparent text-soil/60 hover:border-fresh-green/20 shadow-sm"
                   )}
@@ -97,13 +79,13 @@ export default function FarmRegistration({ onComplete, language }: FarmRegistrat
                    <div className="flex items-center gap-5">
                       <div className={cn(
                         "w-12 h-12 rounded-2xl flex items-center justify-center transition-colors",
-                        farmData.mainProduct === prod.label ? "bg-fresh-green/20" : "bg-app-bg"
+                        farmData.mainProduct === prod.id ? "bg-fresh-green/20" : "bg-app-bg"
                       )}>
-                         <prod.icon className={cn("w-6 h-6", farmData.mainProduct === prod.label ? "text-fresh-green scale-110" : "text-soil/40 opacity-50")} />
+                         <prod.icon className={cn("w-6 h-6", farmData.mainProduct === prod.id ? "text-fresh-green scale-110" : "text-soil/40 opacity-50")} />
                       </div>
                       <span className="font-black text-lg tracking-tight">{prod.label}</span>
                    </div>
-                   {farmData.mainProduct === prod.label && (
+                   {farmData.mainProduct === prod.id && (
                      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}>
                        <CheckCircle className="w-8 h-8 text-fresh-green" />
                      </motion.div>
@@ -130,7 +112,7 @@ export default function FarmRegistration({ onComplete, language }: FarmRegistrat
               </div>
             ) : (
               <>
-                <span>{t.activate}</span>
+                <span>{t.activate_shield}</span>
                 <ArrowRight className="w-8 h-8 group-hover:translate-x-2 transition-transform" />
               </>
             )}

@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Mic, X, MessageCircle, Bot, Globe, AudioLines } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { Language, translations } from '@/src/lib/translations';
+import { speakText } from '@/src/lib/speech';
 
 interface VoiceUIProps {
   language: Language;
@@ -14,25 +15,30 @@ export default function VoiceUI({ language }: VoiceUIProps) {
   const [response, setResponse] = useState<string | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
 
+  useEffect(() => {
+    // Pre-load voices
+    window.speechSynthesis.getVoices();
+    const handleVoicesChanged = () => window.speechSynthesis.getVoices();
+    window.speechSynthesis.addEventListener('voiceschanged', handleVoicesChanged);
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', handleVoicesChanged);
+  }, []);
+
   const t = translations[language];
 
   const speak = (text: string) => {
-    if (!('speechSynthesis' in window)) return;
-    
-    // Stop any current speech
-    window.speechSynthesis.cancel();
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    
-    // Language mapping
-    const langMap = { en: 'en-US', hi: 'hi-IN', kn: 'kn-IN' };
-    utterance.lang = langMap[language] || 'en-US';
-    
-    utterance.onstart = () => setIsSpeaking(true);
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-
-    window.speechSynthesis.speak(utterance);
+    speakText(
+      text,
+      language,
+      () => setIsSpeaking(true),
+      () => setIsSpeaking(false),
+      () => setIsSpeaking(false)
+    );
   };
 
   const startListening = () => {
@@ -77,10 +83,10 @@ export default function VoiceUI({ language }: VoiceUIProps) {
               <Bot className="w-4 h-4" /> AI Assistant Available
             </div>
             <h1 className="text-3xl font-bold text-deep-green">
-              {language === 'en' ? 'How can I help?' : language === 'hi' ? 'मैं आपकी कैसे मदद कर सकता हू?' : 'ನಾನು ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಬಹುದು?'}
+              {t.voice_greeting}
             </h1>
             <p className="text-soil/40">
-              {language === 'en' ? 'Ask about weather, pests, or farm advice' : language === 'hi' ? 'मौसम, कीटों या कृषि सलाह के बारे में पूछें' : 'ಹವಾಮಾನ, ಕೀಟಗಳು ಅಥವಾ ಕೃಷಿ ಸಲಹೆಗಳ ಬಗ್ಗೆ ಕೇಳಿ'}
+              {t.voice_subtitle}
             </p>
         </header>
 
@@ -188,9 +194,9 @@ export default function VoiceUI({ language }: VoiceUIProps) {
         {!listening && !response && (
           <div className="flex flex-wrap justify-center gap-2">
             {[
-              language === 'en' ? "Pest Alert?" : language === 'hi' ? "कीट अलर्ट?" : "ಕೀಟ ಅಲರ್ಟ್?",
-              language === 'en' ? "Rain forecast?" : language === 'hi' ? "बारिश का पूर्वानुमान?" : "ಮಳೆ ಮುನ್ಸೂಚನೆ?",
-              language === 'en' ? "Nitrogen level?" : language === 'hi' ? "नाइट्रोजन स्तर?" : "ಸಾರಜನಕ ಮಟ್ಟ?"
+              t.suggest_pest,
+              t.suggest_rain,
+              t.suggest_nitrogen
             ].map((chip) => (
               <button 
                 key={chip}
@@ -208,7 +214,7 @@ export default function VoiceUI({ language }: VoiceUIProps) {
       </div>
 
       <div className="fixed bottom-32 left-1/2 -translate-x-1/2 flex items-center gap-2 text-[10px] font-black text-soil/30 uppercase tracking-[0.2em] bg-white/50 backdrop-blur px-4 py-2 rounded-full border border-white">
-        {language === 'en' ? 'Listening in English' : language === 'hi' ? 'हिंदी में सुन रहा हूँ' : 'ಕನ್ನಡದಲ್ಲಿ ಆಲಿಸಲಾಗುತ್ತಿದೆ'}
+        {t.listening_in}
       </div>
     </div>
   );

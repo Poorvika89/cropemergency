@@ -133,10 +133,10 @@ export default function App() {
                   <div className="w-12 h-12 bg-fresh-green rounded-2xl flex items-center justify-center text-white font-bold">
                     {user?.name?.[0] || 'A'}
                   </div>
-                  <div>
-                    <h3 className="font-bold text-deep-green">{user?.name}</h3>
-                    <p className="text-xs text-soil/40">Premium Shield Active</p>
-                  </div>
+                    <div className="flex flex-col">
+                      <h3 className="font-bold text-deep-green">{user?.name}</h3>
+                      <p className="text-xs text-soil/40">{t.premium_status}</p>
+                    </div>
                 </div>
                 <button onClick={() => setIsMenuOpen(false)} className="p-2 bg-soil/5 rounded-xl">
                   <X className="w-6 h-6 text-soil" />
@@ -144,7 +144,7 @@ export default function App() {
               </div>
 
               <div className="mb-8 space-y-4">
-                <p className="text-[10px] font-black uppercase tracking-widest text-soil/30 px-4">Language Settings</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-soil/30 px-4">{t.lang_settings}</p>
                 <div className="flex gap-2 px-4">
                   {(['en', 'hi', 'kn'] as Language[]).map((lang) => (
                     <button
@@ -166,7 +166,7 @@ export default function App() {
                   { label: t.diagnosis, icon: ScanSearch, target: 'diagnosis' },
                   { label: t.analytics, icon: BarChart3, target: 'analytics' },
                   { label: t.voice, icon: Mic2, target: 'voice' },
-                  { label: 'Profile Options', icon: UserIcon, target: 'home' }
+                  { label: t.profile_options, icon: UserIcon, target: 'home' }
                 ].map((item) => (
                   <button 
                     key={item.label} 
@@ -232,10 +232,10 @@ export default function App() {
       <div className="fixed bottom-8 left-6 right-6 z-50">
         <nav className="h-24 bg-deep-green rounded-[3rem] px-4 flex items-center justify-between shadow-[0_20px_50px_rgba(6,78,59,0.3)] border-t border-white/10">
           {[
-            { id: 'home', icon: Home, label: language === 'en' ? 'Home' : language === 'hi' ? 'घर' : 'ಮನೆ' },
+            { id: 'home', icon: Home, label: t.home },
             { id: 'diagnosis', icon: ScanSearch, label: t.diagnosis },
-            { id: 'voice', icon: Mic2, label: language === 'en' ? 'Voice' : language === 'hi' ? 'आवाज़' : 'ಧ್ವನಿ' },
-            { id: 'analytics', icon: BarChart3, label: language === 'en' ? 'Stats' : language === 'hi' ? 'आंकड़े' : 'ಅಂಕಿಅಂಶ' }
+            { id: 'voice', icon: Mic2, label: t.voice_bottom },
+            { id: 'analytics', icon: BarChart3, label: t.stats }
           ].map((tab) => {
             const isActive = activeScreen === tab.id;
             return (

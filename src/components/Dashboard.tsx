@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   CloudSun, 
@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { Language, translations } from '@/src/lib/translations';
+import { speakText } from '@/src/lib/speech';
 
 interface DashboardProps {
   userName: string;
@@ -29,22 +30,30 @@ interface DashboardProps {
 export default function Dashboard({ userName, language, onNavigate }: DashboardProps) {
   const t = translations[language];
   const [isSpeaking, setIsSpeaking] = useState(false);
+
+  useEffect(() => {
+    // Pre-load voices
+    window.speechSynthesis.getVoices();
+    const handleVoicesChanged = () => window.speechSynthesis.getVoices();
+    window.speechSynthesis.addEventListener('voiceschanged', handleVoicesChanged);
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', handleVoicesChanged);
+  }, []);
   
   const experts = [
     { 
-      name: language === 'en' ? 'Dr. Ramesh Kumar' : 'डॉ. रमेश कुमार', 
+      name: language === 'en' ? 'Dr. Ramesh Kumar' : language === 'hi' ? 'डॉ. रमेश कुमार' : 'ಡಾ. ರಮೇಶ್ ಕುಮಾರ್', 
       phone: '7975871103', 
-      specialty: language === 'en' ? 'Soil Science' : 'मिट्टी विज्ञान' 
+      specialty: language === 'en' ? 'Soil Science' : language === 'hi' ? 'मिट्टी विज्ञान' : 'ಮಣ್ಣಿನ ವಿಜ್ಞಾನ' 
     },
     { 
-      name: language === 'en' ? 'Smt. Kavitha S.' : 'श्रीमती कविता एस.', 
+      name: language === 'en' ? 'Smt. Kavitha S.' : language === 'hi' ? 'श्रीमती कविता एस.' : 'ಶ್ರೀಮತಿ ಕವಿತಾ ಎಸ್.', 
       phone: '8050299434', 
-      specialty: language === 'en' ? 'Pest Management' : 'कीट प्रबंधन' 
+      specialty: language === 'en' ? 'Pest Management' : language === 'hi' ? 'कीट प्रबंधन' : 'ಕೀಟ ನಿರ್ವಹಣೆ' 
     },
     { 
-      name: language === 'en' ? 'Shri. Manjunath' : 'श्री मंजुनाथ', 
+      name: language === 'en' ? 'Shri. Manjunath' : language === 'hi' ? 'श्री मंजुनाथ' : 'ಶ್ರೀ ಮಂಜುನಾಥ್', 
       phone: '8971727697', 
-      specialty: language === 'en' ? 'Irrigation' : 'सिंचाई' 
+      specialty: language === 'en' ? 'Irrigation' : language === 'hi' ? 'सिंचाई' : 'ನೀರಾವರಿ' 
     },
   ];
   
@@ -55,35 +64,31 @@ export default function Dashboard({ userName, language, onNavigate }: DashboardP
     : "ಹೆಚ್ಚಿದ ಆರ್ದ್ರತೆ ಪತ್ತೆಯಾಗಿದೆ. ಮುಂದಿನ 12 ಗಂಟೆಗಳಲ್ಲಿ ಬ್ಲೈಟ್ ಅಪಾಯಗಳಿಗಾಗಿ ಸೆಕ್ಟರ್ 3-ಬಿ ಅನ್ನು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಿ.";
 
   const speak = (text: string) => {
-    if (!('speechSynthesis' in window)) return;
-    
     if (isSpeaking) {
       window.speechSynthesis.cancel();
       setIsSpeaking(false);
       return;
     }
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    const langMap = { en: 'en-US', hi: 'hi-IN', kn: 'kn-IN' };
-    utterance.lang = langMap[language] || 'en-US';
-    
-    utterance.onstart = () => setIsSpeaking(true);
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-
-    window.speechSynthesis.speak(utterance);
+    speakText(
+      text,
+      language,
+      () => setIsSpeaking(true),
+      () => setIsSpeaking(false),
+      () => setIsSpeaking(false)
+    );
   };
   
   const alerts = [
     { 
       id: 1, 
-      type: 'danger', 
+      type: language === 'en' ? 'Danger' : language === 'hi' ? 'खतरा' : 'ಅಪಾಯ', 
       message: language === 'en' ? 'Heavy Rain Expected in 4h' : language === 'hi' ? '4 घंटे में भारी बारिश की उम्मीद' : '4 ಗಂಟೆಗಳಲ್ಲಿ ಭಾರೀ ಮಳೆಯ ನಿರೀಕ್ಷೆಯಿದೆ', 
       icon: Droplets 
     },
     { 
       id: 2, 
-      type: 'warning', 
+      type: language === 'en' ? 'Warning' : language === 'hi' ? 'चेतावनी' : 'ಎಚ್ಚರಿಕೆ', 
       message: language === 'en' ? 'Unusual humidity levels in Sector 4' : language === 'hi' ? 'सेक्टर 4 में असामान्य आर्द्रता स्तर' : 'ವಲಯ 4 ರಲ್ಲಿ ಅಸಾಮಾನ್ಯ ಆರ್ದ್ರತೆಯ ಮಟ್ಟಗಳು', 
       icon: AlertTriangle 
     }
@@ -133,29 +138,29 @@ export default function Dashboard({ userName, language, onNavigate }: DashboardP
                  </div>
                  <div>
                    <p className="text-white/80 font-bold uppercase tracking-[0.2em] text-[10px]">{t.weather_title}</p>
-                   <p className="text-2xl font-black">{language === 'en' ? 'Mostly Sunny' : language === 'hi' ? 'ज्यादातर धूप' : 'ಹೆಚ್ಚಾಗಿ ಬಿಸಿಲು'}</p>
+                   <p className="text-2xl font-black">{t.mostly_sunny}</p>
                  </div>
                </div>
                <div className="text-right">
                  <span className="text-6xl font-black tracking-tighter">28°</span>
-                 <p className="text-xs font-bold text-white/60">{language === 'en' ? 'Feels like' : 'महसूस होता है'} 31°</p>
+                 <p className="text-xs font-bold text-white/60">{t.feels_like} 31°</p>
                </div>
              </div>
              
              <div className="grid grid-cols-3 gap-6 pt-8 border-t border-white/20">
                <div className="text-center group/item cursor-pointer">
                  <Droplets className="w-6 h-6 mx-auto mb-2 text-sky group-hover/item:scale-125 transition-transform" />
-                 <p className="text-[10px] font-bold uppercase tracking-widest text-white/40">{language === 'en' ? 'Humidity' : 'नमी'}</p>
+                 <p className="text-[10px] font-bold uppercase tracking-widest text-white/40">{t.humidity}</p>
                  <p className="text-lg font-black">64%</p>
                </div>
                <div className="text-center group/item cursor-pointer">
                  <Wind className="w-6 h-6 mx-auto mb-2 text-white/80 group-hover/item:scale-125 transition-transform" />
-                 <p className="text-[10px] font-bold uppercase tracking-widest text-white/40">{language === 'en' ? 'Wind' : 'ಹವಾ'}</p>
+                 <p className="text-[10px] font-bold uppercase tracking-widest text-white/40">{t.wind}</p>
                  <p className="text-lg font-black">12 <small className="text-[10px] opacity-40">km/h</small></p>
                </div>
                <div className="text-center group/item cursor-pointer">
                  <Zap className="w-6 h-6 mx-auto mb-2 text-sun group-hover/item:scale-125 transition-transform" />
-                 <p className="text-[10px] font-bold uppercase tracking-widest text-white/40">{language === 'en' ? 'UV Level' : 'यूवी'}</p>
+                 <p className="text-[10px] font-bold uppercase tracking-widest text-white/40">{t.uv_level}</p>
                  <p className="text-lg font-black">4.2 <small className="text-[10px] opacity-40">Med</small></p>
                </div>
              </div>
@@ -182,7 +187,7 @@ export default function Dashboard({ userName, language, onNavigate }: DashboardP
                >
                  <Volume2 className={cn("w-4 h-4", isSpeaking && "animate-pulse")} />
                  <span className="text-[10px] font-black uppercase tracking-widest text-white font-black">
-                   {isSpeaking ? (language === 'en' ? 'Stop' : 'रोकें') : (language === 'en' ? 'Listen' : 'सुनें')}
+                   {isSpeaking ? t.voice_stop : t.voice_listen}
                  </span>
                </button>
              </div>
@@ -195,9 +200,9 @@ export default function Dashboard({ userName, language, onNavigate }: DashboardP
          {/* Alerts */}
          <div className="space-y-4">
            <div className="flex items-center justify-between px-2">
-             <h3 className="text-2xl font-black text-deep-green tracking-tight">{language === 'en' ? 'Active Shields' : 'सक्रिय कवच'}</h3>
+             <h3 className="text-2xl font-black text-deep-green tracking-tight">{t.active_shields}</h3>
              <button className="text-xs font-black text-fresh-green uppercase tracking-widest hover:underline px-3 py-1 bg-white rounded-full">
-               {language === 'en' ? 'View All' : 'सभी देखें'}
+               {t.view_all}
              </button>
            </div>
            
@@ -248,7 +253,7 @@ export default function Dashboard({ userName, language, onNavigate }: DashboardP
                <ScanSearch className="w-7 h-7" />
              </div>
              <p className="text-xl font-black text-deep-green tracking-tight">{t.diagnosis}</p>
-             <p className="text-xs text-soil/50 font-bold uppercase tracking-widest mt-1">AI Health Scan</p>
+             <p className="text-xs text-soil/50 font-bold uppercase tracking-widest mt-1">{t.scan_health}</p>
            </button>
            <button 
              onClick={() => onNavigate('analytics')}
@@ -259,7 +264,7 @@ export default function Dashboard({ userName, language, onNavigate }: DashboardP
                <BarChart3 className="w-7 h-7" />
              </div>
              <p className="text-xl font-black text-deep-green tracking-tight">{t.analytics}</p>
-             <p className="text-xs text-soil/50 font-bold uppercase tracking-widest mt-1">Yield Insights</p>
+             <p className="text-xs text-soil/50 font-bold uppercase tracking-widest mt-1">{t.yield_insights}</p>
            </button>
          </div>
 

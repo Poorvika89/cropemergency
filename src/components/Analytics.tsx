@@ -37,7 +37,7 @@ export default function Analytics({ language }: AnalyticsProps) {
       <header>
         <h1 className="text-3xl font-bold text-deep-green">{t.analytics}</h1>
         <p className="text-soil/50">
-          {language === 'en' ? 'Weekly health and yield trends' : language === 'hi' ? 'साप्ताहिक स्वास्थ्य और उपज रुझान' : 'ಸಾಪ್ತಾಹಿಕ ಆರೋಗ್ಯ ಮತ್ತು ಇಳುವರಿ ಪ್ರವೃತ್ತಿಗಳು'}
+          {t.weekly_trends}
         </p>
       </header>
 
@@ -76,7 +76,7 @@ export default function Analytics({ language }: AnalyticsProps) {
           </svg>
           <div className="absolute flex flex-col items-center">
             <span className="text-4xl font-black text-deep-green">94%</span>
-            <span className="text-xs uppercase font-bold text-soil/40 tracking-widest">{language === 'en' ? 'Crop Safety' : 'फसल सुरक्षा'}</span>
+            <span className="text-xs uppercase font-bold text-soil/40 tracking-widest">{t.crop_safety}</span>
           </div>
         </div>
       </div>
@@ -87,9 +87,9 @@ export default function Analytics({ language }: AnalyticsProps) {
           <div className="flex items-center justify-between mb-8">
             <div>
               <h3 className="font-bold text-deep-green text-lg tracking-tight">
-                {language === 'en' ? 'Health Index' : 'स्वास्थ्य सूचकांक'}
+                {t.health_index}
               </h3>
-              <p className="text-xs text-soil/40">{language === 'en' ? 'Consistency across all sectors' : 'सभी क्षेत्रों में निरंतरता'}</p>
+              <p className="text-xs text-soil/40">{t.sector_consistency}</p>
             </div>
             <div className="p-3 bg-fresh-green/10 rounded-2xl text-fresh-green">
               <TrendingUp className="w-5 h-5" />
@@ -140,22 +140,22 @@ export default function Analytics({ language }: AnalyticsProps) {
           <div className="glass-card p-6 rounded-[2.5rem]">
             <Activity className="w-6 h-6 text-warning mb-3" />
             <p className="text-2xl font-bold text-deep-green">1.2%</p>
-            <p className="text-xs text-soil/40 font-bold uppercase tracking-wider">{language === 'en' ? 'Avg. Pest Risk' : 'औसत कीट जोखिम'}</p>
+            <p className="text-xs text-soil/40 font-bold uppercase tracking-wider">{t.avg_pest_risk}</p>
           </div>
           <div className="glass-card p-6 rounded-[2.5rem]">
             <ShieldPlus className="w-6 h-6 text-sky mb-3" />
             <p className="text-2xl font-bold text-deep-green">8.4k</p>
-            <p className="text-xs text-soil/40 font-bold uppercase tracking-wider">{language === 'en' ? 'Saved (kg)' : 'बचाया गया (किग्रा)'}</p>
+            <p className="text-xs text-soil/40 font-bold uppercase tracking-wider">{t.saved_kg}</p>
           </div>
         </div>
 
         {/* Insight List */}
         <div className="space-y-2">
-           <p className="font-bold text-deep-green ml-2">{language === 'en' ? 'Recent Insights' : 'हालिया विचार'}</p>
+           <p className="font-bold text-deep-green ml-2">{t.recent_insights}</p>
            {[
-             { label: language === 'en' ? 'Soil Nitrates Increased' : 'मिट्टी के नाइट्रेट बढ़े', color: 'bg-fresh-green', val: '+12%' },
-             { label: language === 'en' ? 'Water Usage Optimized' : 'पानी का उपयोग अनुकूलित', color: 'bg-sky', val: '-8%' },
-             { label: language === 'en' ? 'Yield Forecast Improved' : 'उपज पूर्वानुमान में सुधार', color: 'bg-sun', val: '+5%' }
+             { label: t.nitrates_inc, color: 'bg-fresh-green', val: '+12%' },
+             { label: t.water_opt, color: 'bg-sky', val: '-8%' },
+             { label: t.yield_forecast_inc, color: 'bg-sun', val: '+5%' }
            ].map((item, id) => (
              <div key={id} className="flex items-center gap-4 p-4 glass-card rounded-3xl">
                <div className={cn("w-2 h-2 rounded-full", item.color)} />

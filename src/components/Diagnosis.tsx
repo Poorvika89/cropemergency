@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Camera, Upload, ShieldCheck, AlertCircle, RefreshCw, X, ChevronRight, Info, Volume2 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { Language, translations } from '@/src/lib/translations';
+import { speakText } from '@/src/lib/speech';
 
 interface DiagnosisProps {
   language: Language;
@@ -14,26 +15,30 @@ export default function Diagnosis({ language }: DiagnosisProps) {
   const [result, setResult] = useState<any>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
 
+  useEffect(() => {
+    // Pre-load voices
+    window.speechSynthesis.getVoices();
+    const handleVoicesChanged = () => window.speechSynthesis.getVoices();
+    window.speechSynthesis.addEventListener('voiceschanged', handleVoicesChanged);
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', handleVoicesChanged);
+  }, []);
+
   const t = translations[language];
 
   const speak = (text: string) => {
-    if (!('speechSynthesis' in window)) return;
-    
     if (isSpeaking) {
       window.speechSynthesis.cancel();
       setIsSpeaking(false);
       return;
     }
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    const langMap = { en: 'en-US', hi: 'hi-IN', kn: 'kn-IN' };
-    utterance.lang = langMap[language] || 'en-US';
-    
-    utterance.onstart = () => setIsSpeaking(true);
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-
-    window.speechSynthesis.speak(utterance);
+    speakText(
+      text,
+      language,
+      () => setIsSpeaking(true),
+      () => setIsSpeaking(false),
+      () => setIsSpeaking(false)
+    );
   };
 
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -104,10 +109,10 @@ export default function Diagnosis({ language }: DiagnosisProps) {
                
                <Camera className="w-20 h-20 text-fresh-green mb-6 group-hover:scale-110 transition-transform" />
                <h3 className="text-xl font-bold text-deep-green mb-2">
-                 {language === 'en' ? 'Snap a Picture' : language === 'hi' ? 'एक तस्वीर खींचें' : 'ಒಂದು ಚಿತ್ರವನ್ನು ತೆಗೆದುಕೊಳ್ಳಿ'}
+                 {language === 'en' ? 'Snap a Picture' : language === 'hi' ? 'एक तस्वीर खींचें' : 'ಚಿತ್ರವನ್ನು ತೆಗೆಯಿರಿ'}
                </h3>
                <p className="text-soil/50 text-sm leading-relaxed max-w-[200px]">
-                 {language === 'en' ? 'Focus on leaf spots or unusual patterns for best results' : 'सर्वोत्तम परिणामों के लिए पत्तों के धब्बों या असामान्य पैटर्न पर ध्यान केंद्रित करें'}
+                 {language === 'en' ? 'Focus on leaf spots or unusual patterns for best results' : language === 'hi' ? 'सर्वोत्तम परिणामों के लिए पत्तों के धब्बों या असामान्य पैटर्न पर ध्यान केंद्रित करें' : 'ಅತ್ಯುತ್ತಮ ಫಲಿತಾಂಶಗಳಿಗಾಗಿ ಎಲೆಗಳ ಮೇಲಿನ ಕಲೆಗಳು ಅಥವಾ ವಿಲಕ್ಷಣ ಮಾದರಿಗಳ ಮೇಲೆ ಗಮನಹರಿಸಿ'}
                </p>
                
                <label className="absolute inset-0 cursor-pointer">
@@ -124,7 +129,7 @@ export default function Diagnosis({ language }: DiagnosisProps) {
             <label className="flex items-center justify-center gap-3 py-6 glass-card rounded-3xl cursor-pointer hover:bg-white transition-all group">
               <Upload className="w-6 h-6 text-deep-green group-hover:-translate-y-1 transition-transform" />
               <span className="font-bold text-deep-green">
-                {language === 'en' ? 'Upload Gallery Photo' : language === 'hi' ? 'गैलरी फोटो अपलोड करें' : 'ಗ್ಯಾಲರಿಯಿಂದ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ'}
+                {t.upload_image}
               </span>
               <input type="file" accept="image/*" className="hidden" onChange={handleUpload} />
             </label>
@@ -143,7 +148,7 @@ export default function Diagnosis({ language }: DiagnosisProps) {
                 <div className="absolute inset-0 bg-deep-green/30 backdrop-blur-sm flex flex-col items-center justify-center">
                   <div className="w-24 h-24 border-4 border-white/30 border-t-white rounded-full animate-spin mb-6" />
                   <p className="text-white font-bold tracking-widest animate-pulse uppercase text-sm">
-                    {language === 'en' ? 'Analyzing Tissue...' : language === 'hi' ? 'ऊतक का विश्लेषण...' : 'ಅಂಗಾಂಶ ವಿಶ್ಲೇಷಣೆ...'}
+                    {t.scanning}
                   </p>
                   
                   {/* Scan Line effect */}
@@ -190,7 +195,7 @@ export default function Diagnosis({ language }: DiagnosisProps) {
                     <div className="flex items-center justify-between">
                       <p className="font-bold text-deep-green flex items-center gap-2">
                         <ShieldCheck className="w-5 h-5 text-fresh-green" /> 
-                        {language === 'en' ? 'Recommended Actions' : 'अनुशंसित क्रियाएं'}
+                        {t.recommended_actions}
                       </p>
                       <button 
                         onClick={() => speak(`${result.issue}. ${result.steps.join('. ')}`)}
@@ -201,7 +206,7 @@ export default function Diagnosis({ language }: DiagnosisProps) {
                       >
                         <Volume2 className={cn("w-4 h-4", isSpeaking && "animate-pulse")} />
                         <span className="text-[10px] font-black uppercase tracking-widest">
-                           {isSpeaking ? (language === 'en' ? 'Stop' : 'रोकें') : (language === 'en' ? 'Listen' : 'सुनें')}
+                           {isSpeaking ? t.voice_stop : t.voice_listen}
                         </span>
                       </button>
                     </div>
@@ -216,13 +221,13 @@ export default function Diagnosis({ language }: DiagnosisProps) {
                   </div>
                 </div>
 
-                <button 
-                  onClick={reset}
-                  className="w-full py-5 bg-deep-green font-bold text-white rounded-[2rem] flex items-center justify-center gap-3 hover:bg-soil transition-colors shadow-lg"
-                >
-                  <RefreshCw className="w-5 h-5" />
-                  {language === 'en' ? 'Test New Sample' : language === 'hi' ? 'नए नमूने का परीक्षण करें' : 'ಹೊಸ ಮಾದರಿಯನ್ನು ಪರೀಕ್ಷಿಸಿ'}
-                </button>
+                  <button 
+                    onClick={reset}
+                    className="w-full py-5 bg-deep-green font-bold text-white rounded-[2rem] flex items-center justify-center gap-3 hover:bg-soil transition-colors shadow-lg"
+                  >
+                    <RefreshCw className="w-5 h-5" />
+                    {language === 'en' ? 'Test New Sample' : language === 'hi' ? 'नए नमूने का परीक्षण करें' : 'ಹೊಸ ಮಾದರಿಯನ್ನು ಪರೀಕ್ಷಿಸಿ'}
+                  </button>
               </motion.div>
             )}
           </motion.div>
