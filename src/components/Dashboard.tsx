@@ -13,7 +13,9 @@ import {
   Shield,
   ScanSearch,
   BarChart3,
-  Volume2
+  Volume2,
+  Phone,
+  UserCheck
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { Language, translations } from '@/src/lib/translations';
@@ -27,6 +29,24 @@ interface DashboardProps {
 export default function Dashboard({ userName, language, onNavigate }: DashboardProps) {
   const t = translations[language];
   const [isSpeaking, setIsSpeaking] = useState(false);
+  
+  const experts = [
+    { 
+      name: language === 'en' ? 'Dr. Ramesh Kumar' : 'डॉ. रमेश कुमार', 
+      phone: '7975871103', 
+      specialty: language === 'en' ? 'Soil Science' : 'मिट्टी विज्ञान' 
+    },
+    { 
+      name: language === 'en' ? 'Smt. Kavitha S.' : 'श्रीमती कविता एस.', 
+      phone: '8050299434', 
+      specialty: language === 'en' ? 'Pest Management' : 'कीट प्रबंधन' 
+    },
+    { 
+      name: language === 'en' ? 'Shri. Manjunath' : 'श्री मंजुनाथ', 
+      phone: '8971727697', 
+      specialty: language === 'en' ? 'Irrigation' : 'सिंचाई' 
+    },
+  ];
   
   const adviceText = language === 'en' 
     ? "Increased humidity detected. Monitor Sectors 3-B for blight risks over the next 12 hours."
@@ -241,6 +261,45 @@ export default function Dashboard({ userName, language, onNavigate }: DashboardP
              <p className="text-xl font-black text-deep-green tracking-tight">{t.analytics}</p>
              <p className="text-xs text-soil/50 font-bold uppercase tracking-widest mt-1">Yield Insights</p>
            </button>
+         </div>
+
+         {/* Call an Expert Section */}
+         <div className="space-y-6">
+           <div className="flex items-center justify-between px-2">
+             <h3 className="text-2xl font-black text-deep-green tracking-tight">{t.call_expert}</h3>
+             <div className="flex items-center gap-2 px-3 py-1 bg-fresh-green/10 rounded-full">
+               <div className="w-2 h-2 bg-fresh-green rounded-full animate-pulse" />
+               <span className="text-[10px] font-black text-fresh-green uppercase tracking-widest">{t.expert_help}</span>
+             </div>
+           </div>
+
+           <div className="space-y-4">
+             {experts.map((expert, idx) => (
+               <motion.div 
+                 key={idx}
+                 initial={{ opacity: 0, y: 20 }}
+                 animate={{ opacity: 1, y: 0 }}
+                 transition={{ delay: idx * 0.1 }}
+                 className="glass-card p-6 rounded-[2.5rem] flex items-center justify-between group hover:border-fresh-green/30 transition-all"
+               >
+                 <div className="flex items-center gap-5">
+                   <div className="w-14 h-14 bg-deep-green/5 rounded-2xl flex items-center justify-center text-deep-green group-hover:bg-fresh-green group-hover:text-white transition-all">
+                     <UserCheck className="w-7 h-7" />
+                   </div>
+                   <div>
+                     <h4 className="font-black text-deep-green text-lg leading-tight">{expert.name}</h4>
+                     <p className="text-xs font-bold text-soil/50 uppercase tracking-widest mt-1">{expert.specialty}</p>
+                   </div>
+                 </div>
+                 <a 
+                   href={`tel:${expert.phone}`}
+                   className="w-14 h-14 bg-fresh-green text-white rounded-2xl flex items-center justify-center shadow-lg shadow-fresh-green/20 hover:scale-110 active:scale-95 transition-all"
+                 >
+                   <Phone className="w-6 h-6" />
+                 </a>
+               </motion.div>
+             ))}
+           </div>
          </div>
        </div>
        

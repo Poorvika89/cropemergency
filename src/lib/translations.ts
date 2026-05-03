@@ -16,6 +16,8 @@ export const translations = {
     diagnosis: 'Diagnosis',
     analytics: 'Analytics',
     voice: 'Voice Assistant',
+    call_expert: 'Call an Expert',
+    expert_help: 'Professional Advice',
     logout: 'Logout'
   },
   hi: {
@@ -33,6 +35,8 @@ export const translations = {
     diagnosis: 'निदान',
     analytics: 'विश्लेषण',
     voice: 'वॉयस असिस्टेंट',
+    call_expert: 'विशेषज्ञ को बुलाएं',
+    expert_help: 'पेशेवर सलाह',
     logout: 'लॉगआउट'
   },
   kn: {
@@ -50,6 +54,8 @@ export const translations = {
     diagnosis: 'ರೋಗ ಪತ್ತೆ',
     analytics: 'ವಿಶ್ಲೇಷಣೆ',
     voice: 'ಧ್ವನಿ ಸಹಾಯಕ',
+    call_expert: 'ತಜ್ಞರನ್ನು ಕರೆ ಮಾಡಿ',
+    expert_help: 'ವೃತ್ತಿಪರ ಸಲಹೆ',
     logout: 'ಲಾಗ್ ಔಟ್'
   }
 };
