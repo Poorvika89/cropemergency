@@ -1,0 +1,61 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  
+  /* Vibrant & Eye-Catchy Palette */
+  --color-deep-green: #064E3B; /* Deep Emerald */
+  --color-fresh-green: #10B981; /* Vibrant Grass */
+  --color-light-green: #D1FAE5; /* Mint Mist */
+  
+  /* Harvest & Sun Colors */
+  --color-soil: #4B3621; /* Rich Earth */
+  --color-sky: #0EA5E9; /* Azure Blue */
+  --color-sun: #F59E0B; /* Golden Amber */
+  
+  /* Alert/Accent Colors */
+  --color-alert: #EF4444;
+  --color-warning: #F97316;
+  
+  /* Background */
+  --color-app-bg: #F0FDF4;
+}
+
+@layer base {
+  body {
+    @apply bg-app-bg text-soil font-sans antialiased selection:bg-fresh-green/30;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-xl border border-white/40 shadow-[0_8px_32px_rgba(6,78,59,0.08)];
+  }
+  
+  .organic-shadow {
+    @apply shadow-[0_20px_50px_rgba(6,78,59,0.12)];
+  }
+  
+  .leaf-gradient {
+    @apply bg-gradient-to-br from-deep-green via-deep-green to-fresh-green;
+  }
+
+  .field-bg-overlay {
+    @apply absolute inset-0 bg-gradient-to-b from-deep-green/60 via-deep-green/40 to-app-bg z-0;
+  }
+}
+
+/* Custom Micro-interactions */
+.tap-highlight-none {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes wave {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(2.5); }
+}
+
+.voice-wave {
+  animation: wave 1.2s ease-in-out infinite;
+}

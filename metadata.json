@@ -1,0 +1,6 @@
+{
+  "name": "AgriShield AI",
+  "description": "Premium AI-powered agriculture protection and monitoring system for modern farmers.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["Crop Diagnosis", "Weather Monitoring", "Voice Interface", "Analytics"]
+}
